@@ -504,40 +504,15 @@ class DeepSpace:
         # Constants
         zns, zes, znl, zel = 1.19459e-5, 0.01675, 1.5835218e-4, 0.0549
 
-        # Extract variables
-        ee2, e3 = self.dscom_out.ee2, self.dscom_out.e3
-        se2, se3 = self.dscom_out.se2, self.dscom_out.se3
-        si2, si3 = self.dscom_out.si2, self.dscom_out.si3
-        sl2, sl3, sl4 = self.dscom_out.sl2, self.dscom_out.sl3, self.dscom_out.sl4
-        sgh2, sgh3, sgh4 = self.dscom_out.sgh2, self.dscom_out.sgh3, self.dscom_out.sgh4
-        sh2, sh3 = self.dscom_out.sh2, self.dscom_out.sh3
-        xi2, xi3 = self.dscom_out.xi2, self.dscom_out.xi3
-        xl2, xl3, xl4 = self.dscom_out.xl2, self.dscom_out.xl3, self.dscom_out.xl4
-        xgh2, xgh3, xgh4 = self.dscom_out.xgh2, self.dscom_out.xgh3, self.dscom_out.xgh4
-        xh2, xh3 = self.dscom_out.xh2, self.dscom_out.xh3
-        zmol, zmos = self.dscom_out.zmol, self.dscom_out.zmos
+        # Solar long-period corrections:
+        gamma_s = self.dscom_out.zmos + zns * t
+        f_s = gamma_s + 2 * zes * np.sin(gamma_s)
+        ses, sis, sls, sghs, shs = self._hujsak_periodic_corrections(gamma_s, f_s, zes, solar=True)
 
-        # Calculate time-varying periodics
-        zm = zmos + zns * t
-        zf = zm + 2 * zes * np.sin(zm)
-        sinzf = np.sin(zf)
-        f2 = 0.5 * sinzf**2 - 0.25
-        f3 = -0.5 * sinzf * np.cos(zf)
-        ses = se2 * f2 + se3 * f3
-        sis = si2 * f2 + si3 * f3
-        sls = sl2 * f2 + sl3 * f3 + sl4 * sinzf
-        sghs = sgh2 * f2 + sgh3 * f3 + sgh4 * sinzf
-        shs = sh2 * f2 + sh3 * f3
-        zm = zmol + znl * t
-        zf = zm + 2 * zel * np.sin(zm)
-        sinzf = np.sin(zf)
-        f2 = 0.5 * sinzf**2 - 0.25
-        f3 = -0.5 * sinzf * np.cos(zf)
-        sel = ee2 * f2 + e3 * f3
-        sil = xi2 * f2 + xi3 * f3
-        sll = xl2 * f2 + xl3 * f3 + xl4 * sinzf
-        sghl = xgh2 * f2 + xgh3 * f3 + xgh4 * sinzf
-        shll = xh2 * f2 + xh3 * f3
+        # Lunar long-period corrections:
+        gamma_l = self.dscom_out.zmol + znl * t
+        f_l = gamma_l + 2 * zel * np.sin(gamma_l)
+        sel, sil, sll, sghl, shll = self._hujsak_periodic_corrections(gamma_l, f_l, zel, solar=False)
 
         # Initialize periodics
         pe = ses + sel
